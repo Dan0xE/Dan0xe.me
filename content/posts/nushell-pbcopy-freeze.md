@@ -132,7 +132,7 @@ sequenceDiagram
 
 <br />
 
-BTW: Any external command that sits around without writing to stdout hits the same freeze, like `^sleep 10 | get foo` (you're stuck until the 10 seconds are up). You can try it out yourself on any Nushell version under 0.118!
+BTW: Any external command that sits around without writing to stdout hits the same freeze, like `^sleep 10 | get foo` (you're stuck until the 10 seconds are up). You can try it out yourself on macOS or Linux with any Nushell version under 0.118!
 
 ## How I fixed it
 
