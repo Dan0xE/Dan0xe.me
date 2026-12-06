@@ -630,11 +630,13 @@ body[data-theme="dark"] .avatar img {
   hyphens: auto;
 }
 
-.post-content > p:first-child {
+.post-content > p:first-child,
+.post-content > .sidenote:first-child + p {
   display: flow-root;
 }
 
-.post-content > p:first-child::first-letter {
+.post-content > p:first-child::first-letter,
+.post-content > .sidenote:first-child + p::first-letter {
   float: left;
   margin: 0.05em 0.12em 0 0;
   font-family: var(--font-display);
@@ -846,6 +848,10 @@ body[data-theme="dark"] .avatar img {
     margin-right: calc(0rem - var(--post-rail-width) - var(--post-rail-gap));
     padding: 0;
     border: 0;
+  }
+
+  .post-layout--with-notes .post-content > .sidenote:first-child {
+    margin-top: 1.8rem;
   }
 }
 
