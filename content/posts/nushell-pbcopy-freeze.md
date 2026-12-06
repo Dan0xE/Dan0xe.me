@@ -43,9 +43,11 @@ which pauses that thread until the child process exits, so that while `pbcopy` r
 The backgrounded Nushell process only gets the terminal back when that waiter
 thread finishes and drops the handle to the child process.
 
-Drawing from our earlier example `pbcopy | echo hi`, the `echo hi` portion of the command doesn't even touch its stdin.
-It returns `hi` and finishes right away, so Nushell's main thread closes the
-reading end of the pipe connecting `pbcopy`'s stdout to `echo hi`'s stdin.
+Here's where `pbcopy | echo hi` starts to go sideways. Unlike a command that
+reads from its stdin and naturally waits for the left side of the pipe to
+finish, `echo hi` doesn't read from the pipe at all. It returns `hi` right away,
+so Nushell's main thread closes the reading end of the pipe connecting
+`pbcopy`'s stdout to `echo hi`'s stdin while `pbcopy` is still running.
 
 Normally, closing the reading end of a pipe while the upstream command (the left
 side) is still running is fine: the next time that command tries to write into
@@ -70,7 +72,8 @@ process to terminate cleanly. `SIGPIPE` terminates a process by default when it
 tries to write to a closed pipe.
 {{< /sidenote >}}
 
-Nushell's line editor (`reedline`) then calls
+To draw that prompt and read your next command, Nushell's line editor
+(`reedline`) calls
 [`tcsetattr`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/tcsetattr.html)
 to switch the terminal into raw mode <sup><a href="#raw-mode">(3)</a></sup>.
 To keep background jobs from messing with the terminal or stealing keystrokes
@@ -105,12 +108,16 @@ Ctrl+D) for every process sharing that terminal. So instead of
 interrupting `pbcopy`, closing its stdin, or suspending it, Ctrl+C, Ctrl+D, and
 Ctrl+Z just send raw bytes (`0x03`, `0x04`, and `0x1a`) straight to `pbcopy`'s
 stdin (since it still owns the foreground), and `pbcopy` happily sits there
-reading them into its buffer. On Nushell's side, `reedline` tries to check where the
-cursor is by sending `\x1b[6n` and reading the terminal's reply. Earlier,
+reading them into its buffer.
+
+Meanwhile, on Nushell's side, `reedline` tries to find out where to draw the
+prompt by sending `\x1b[6n` (a cursor position query) and reading the terminal's
+reply. Earlier,
 ignoring `SIGTTOU` let Nushell change terminal settings from the background
 anyway. Reading doesn't work like that: the kernel never lets a background
 process read from the terminal, so since Nushell ignores `SIGTTIN` and can't be
-stopped, the kernel refuses the read outright with an I/O error (`EIO`). The terminal library (`crossterm`) ignores the error and
+stopped, the kernel refuses the read outright with an I/O error (`EIO`). The
+terminal library underneath (`crossterm`) ignores the error and
 retries in a loop (or times out if `pbcopy` eats the reply first, and Nushell
 retries the prompt), so now both processes are stuck. Oh no...
 
@@ -147,7 +154,8 @@ unless it hits `SIGPIPE` <sup><a href="#signals">(2)</a></sup> or you cancel it
 yourself.
 
 Always waiting for foreground processes to exit doesn't work either. If Nushell
-waited for the upstream process every time a pipe handle got dropped, two
+waited for the upstream process whenever it dropped its handle to a pipe (for
+example, right after wiring one external command's output into the next), two
 external commands piped together couldn't run at the same time. And if Nushell
 waited before *any* command entered raw mode, it would break Nushell's
 interactive TUI and `input list`, which sit in raw mode while streaming live
@@ -157,7 +165,8 @@ So instead, I only made Nushell wait where it actually needs the terminal back,
 like before drawing the next prompt after a command finishes. Built-ins that
 enter raw mode in the middle of a pipeline (like `input` or `term query`) need a
 bit more care: if they waited for *every* foreground process, they could
-deadlock with another command in the same pipeline that's waiting on them. So
+deadlock with another command in the same pipeline that's waiting on their
+output. So
 those only wait for the direct upstream child process whose pipe they dropped.
 
 Nushell was already counting how many foreground child processes were still
