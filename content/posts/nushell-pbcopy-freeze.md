@@ -15,9 +15,9 @@ I wasn't sure if that was a bug, so I dug into Nushell's source to see what was 
 
 {{< sidenote id="pbcopy" >}}
 <sup>(1)</sup> I'm aware that `pbcopy` is on the wrong side of the pipe
-here (because `pbcopy` reads stdin into the clipboard, so it belongs on the
-right). You'll hit the same freeze anytime the right side exits early or
-ignores stdin, whether that's a type error (`pbcopy | get foo`), a
+here (because `pbcopy` reads stdin into the macOS clipboard, so it belongs on
+the right). You'll hit the same freeze anytime the right side exits early or
+ignores stdin, whether that's a runtime error (`pbcopy | get foo`), a
 subexpression (`let x = (pbcopy | echo hi)`), or just something like
 `pbcopy | input`.
 {{< /sidenote >}}
@@ -28,20 +28,22 @@ Before deep-diving into that, I want to set the stage by explaining some Unix in
 
 A terminal can only have
 [one foreground process group](https://www.gnu.org/software/libc/manual/html_node/Concepts-of-Job-Control.html)
-at a time, and only that process group gets keyboard input and signals like Ctrl+C. To run an external command (like `pbcopy`) in an interactive session,
+at a time, and only that process group is allowed to read keyboard input and receives signals like Ctrl+C. To run an external command (like `pbcopy`) in an interactive session,
 Nushell spawns a child process, places that process in a new process group, and hands control of the terminal over to that
 process group with
 [`tcsetpgrp`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/tcsetpgrp.html),
-which moves the Nushell process out of the foreground process group and into
-the background.
+which makes Nushell's own process group a background group instead.
 
-Nushell then moves the handle to that child process onto a separate waiter thread that calls
-[`waitpid`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/wait.html),
-which pauses that thread until the child process exits, so that while `pbcopy` runs in its own process, Nushell's main thread can immediately move on to the rest of the pipeline
-(in this case, Nushell's built-in `echo hi` on the right side of our earlier expression).
+Nushell then moves the handle to that child process onto a separate waiter
+thread that calls
+[`waitpid`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/wait.html)
+and pauses until the child process exits or is suspended. While `pbcopy` runs in
+its own process, Nushell's main thread immediately moves on to the rest of the
+pipeline (in this case, Nushell's built-in `echo hi` on the right side of our
+earlier expression).
 
 The backgrounded Nushell process only gets the terminal back when that waiter
-thread finishes and drops the handle to the child process.
+thread finishes and drops its handle to the child process.
 
 Here's where `pbcopy | echo hi` starts to go sideways. Unlike a command that
 reads from its stdin and naturally waits for the left side of the pipe to
@@ -66,30 +68,29 @@ prompt, even though `pbcopy` is still alive and owns the terminal.
 {{< sidenote id="signals" >}}
 <sup>(2)</sup> Quick Unix signals recap: `SIGINT` interrupts a foreground
 process (Ctrl+C). `SIGTSTP` suspends a foreground process (Ctrl+Z). `SIGTTOU`
-stops a background process that tries to write to or change settings on the
-terminal, and `SIGTTIN` stops one that tries to read from it. `SIGTERM` asks a
-process to terminate cleanly. `SIGPIPE` terminates a process by default when it
-tries to write to a closed pipe.
+stops a background process that tries to change terminal settings (or write to
+the terminal, when background-output blocking is enabled via
+[`stty tostop`](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/stty.html)). `SIGTTIN` stops a background process
+that tries to read from the terminal. `SIGPIPE` terminates a process by default when it tries to write
+to a closed pipe.
 {{< /sidenote >}}
 
 To draw that prompt and read your next command, Nushell's line editor
-(`reedline`) calls
+(`reedline`) asks its underlying terminal library (`crossterm`) to switch the
+terminal into raw mode <sup><a href="#raw-mode">(3)</a></sup>, which calls
 [`tcsetattr`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/tcsetattr.html)
-to switch the terminal into raw mode <sup><a href="#raw-mode">(3)</a></sup>.
+under the hood.
 To keep background jobs from messing with the terminal or stealing keystrokes
 from whatever is in the foreground, the kernel normally stops a background
-process with `SIGTTOU` <sup><a href="#signals">(2)</a></sup> if it tries to
-change terminal settings (and stops background reads with `SIGTTIN`
-<sup><a href="#signals">(2)</a></sup>).
-However, interactive shells ignore both job-control stop signals at startup so
-they never accidentally suspend themselves, since there's usually no parent
-shell above them to resume them. In particular,
-[`tcsetpgrp`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/tcsetpgrp.html)
-counts as changing a terminal setting, so without ignoring `SIGTTOU`, a
-backgrounded shell would stop itself the moment it tried to reclaim the terminal
-after a child exits. Because `SIGTTOU` is ignored, `reedline`'s `tcsetattr`
-request to switch the terminal into raw mode goes through from the background
-anyway.
+process with `SIGTTOU` when it tries to
+change terminal settings, and with `SIGTTIN`
+when it tries to read from the terminal.
+However, interactive shells ignore job-control stop signals (`SIGTSTP`,
+`SIGTTIN`, and `SIGTTOU`) at startup so the kernel never suspends them while
+they're managing the terminal. Because `SIGTTOU` is ignored, `crossterm`'s
+`tcsetattr` request to switch the terminal into raw mode goes through from the
+background anyway (the same goes for `tcsetpgrp` when Nushell takes the terminal
+back).
 
 {{< sidenote id="raw-mode" >}}
 <sup>(3)</sup> In default *cooked* mode, the kernel buffers input line by line
@@ -101,27 +102,25 @@ for a walkthrough.
 {{< /sidenote >}}
 
 Now we're heading into a bit of a mess, because raw mode switches off `ISIG`
-<sup><a href="#raw-mode">(3)</a></sup> (which turns Ctrl+C into `SIGINT`
-<sup><a href="#signals">(2)</a></sup> and Ctrl+Z into `SIGTSTP`
-<sup><a href="#signals">(2)</a></sup>) and `ICANON`
-<sup><a href="#raw-mode">(3)</a></sup> (which handles line-by-line input and
-Ctrl+D) for every process sharing that terminal. So instead of
-interrupting `pbcopy`, closing its stdin, or suspending it, Ctrl+C, Ctrl+D, and
+(which turns Ctrl+C into `SIGINT` and Ctrl+Z into `SIGTSTP`) and `ICANON` (which
+handles line-by-line input and Ctrl+D) for every process sharing that terminal. So instead of
+interrupting `pbcopy`, signaling EOF, or suspending it, Ctrl+C, Ctrl+D, and
 Ctrl+Z just send raw bytes (`0x03`, `0x04`, and `0x1a`) straight to `pbcopy`'s
 stdin (since it still owns the foreground), and `pbcopy` happily sits there
 reading them into its buffer.
 
 Meanwhile, on Nushell's side, `reedline` tries to find out where to draw the
-prompt by sending `\x1b[6n` (a cursor position query) and reading the terminal's
-reply. Earlier,
-ignoring `SIGTTOU` let Nushell change terminal settings from the background
-anyway. Reading doesn't work like that: the kernel never lets a background
-process read from the terminal. Normally it would stop the process with
-`SIGTTIN`, but since Nushell ignores `SIGTTIN`, the kernel refuses the read with
-an I/O error (`EIO`) instead. The
-terminal library underneath (`crossterm`) ignores the error and
-retries in a loop (or times out if `pbcopy` eats the reply first, and Nushell
-retries the prompt), so now both processes are stuck. Oh no...
+prompt by asking for the cursor position through `crossterm`'s
+`cursor::position()`, which sends `\x1b[6n` and reads the terminal's reply.
+Earlier, ignoring `SIGTTOU` let Nushell change terminal settings from the
+background anyway. Reading doesn't work like that: the kernel never lets a
+background process read from the terminal. Normally it would stop the process
+with `SIGTTIN`, but since Nushell ignores `SIGTTIN`, the kernel refuses
+`crossterm`'s read for that reply with an I/O error (`EIO`) instead. Inside that
+same call, `crossterm` ignores
+the error and retries in a loop. Even if `pbcopy` eats the reply first and the query times out, `reedline`
+just falls back, draws the prompt anyway, and sits waiting for keystrokes that
+`pbcopy` keeps swallowing. Either way, both processes are now stuck. Oh no...
 
 ```mermaid
 sequenceDiagram
@@ -141,7 +140,7 @@ sequenceDiagram
 
 <br />
 
-BTW: Any external command that sits around without writing to stdout hits the same freeze, like `^sleep 10 | get foo` (you're stuck until the 10 seconds are up). You can try it out yourself on macOS or Linux with any Nushell version under 0.118!
+BTW: Any external command that sits around without writing to stdout hits the same freeze when the right side doesn't read from the pipe, like `^sleep 10 | get foo` (you're stuck until the 10 seconds are up). You can try it out yourself on macOS or Linux, for example with Nushell 0.117.0 (the fix is already on `main`)!
 
 ## How I fixed it
 
@@ -149,11 +148,14 @@ At first glance, you might think we could just kill the upstream process when
 its pipe closes, or always wait for foreground processes to exit. Both run into
 trouble pretty fast.
 
-Killing the upstream process goes against how Unix pipes work: closing a pipe
-doesn't send `SIGTERM` <sup><a href="#signals">(2)</a></sup> to that process,
-and a command still reading stdin or writing to a file is supposed to finish
-unless it hits `SIGPIPE` <sup><a href="#signals">(2)</a></sup> or you cancel it
-yourself.
+Killing the upstream process goes against how Unix pipes work. Closing the
+reading end of a pipe isn't meant to cancel the upstream process, and doesn't
+send any signal on its own. The upstream process only gets killed by
+`SIGPIPE` if it tries to write into that
+closed pipe. If it's doing something else instead, like reading stdin or writing to a file, it never triggers `SIGPIPE` and is expected
+to finish on its own (unless you cancel it yourself). That's also what `bash`
+and `zsh` do: they wait for every process in a pipeline, so `pbcopy | echo hi`
+prints `hi` and waits in cooked mode until you hit Ctrl+C or Ctrl+D.
 
 Always waiting for foreground processes to exit doesn't work either. If Nushell
 waited for the upstream process whenever it dropped its handle to a pipe (for
@@ -172,15 +174,17 @@ output. So
 those only wait for the direct upstream child process whose pipe they dropped.
 
 Nushell was already counting how many foreground child processes were still
-running so the last one to exit knew when to hand the terminal back. The main
+running so the last waiter thread to finish knew when to hand the terminal back. The main
 thread just never waited for that count to hit zero before trying to use the
 terminal again. I put that count behind a lock and added a
 [`Condvar`](https://doc.rust-lang.org/std/sync/struct.Condvar.html) so the main
-thread can sleep until all of those child processes exit. When the last child process handle
-drops, `release()` calls
-[`tcsetpgrp`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/tcsetpgrp.html)
-to hand the terminal back to Nushell and notifies `self.idle` to wake the main
-thread up:
+thread can sleep until all of those child processes exit or are suspended. When
+the last waiter thread drops its handle to the child process, `release()` calls
+`child_pgroup::reset()`, which wraps
+[`tcsetpgrp`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/tcsetpgrp.html),
+to hand the terminal back to Nushell. It only does that when `reset_terminal` is
+true, meaning the child process had been given the terminal in an interactive
+session. Either way, it then notifies `self.idle` to wake the main thread up:
 
 ```rust
 fn release(&self, reset_terminal: bool) {
@@ -189,7 +193,7 @@ fn release(&self, reset_terminal: bool) {
     if inner.count == 0 {
         inner.pgrp = 0;
         if reset_terminal {
-            child_pgroup::reset(); // restores tcsetpgrp back to Nushell
+            child_pgroup::reset(); // hands the terminal back to Nushell (tcsetpgrp)
         }
         self.idle.notify_all(); // Condvar: wakes up the waiting main thread
     }
@@ -198,6 +202,10 @@ fn release(&self, reset_terminal: bool) {
 
 Now pipelines like `pbcopy | echo hi` and `pbcopy | get foo` leave the terminal in cooked mode until you cancel them, meaning they no longer freeze. Yayy!
 
-<small>Thanks for reading! Also a big shoutout to <a href="https://github.com/fdncred">@fdncred</a> for merging <a href="https://github.com/nushell/nushell/pull/19743">my fix</a> in record time.</small>
+So what started as putting `pbcopy` on the wrong side of a pipe ended up being a
+fun look at how Unix terminals actually work. It also gave me the chance to
+contribute to my favorite shell. Thanks for reading!
+
+<small>Also a big shoutout to <a href="https://github.com/fdncred">@fdncred</a> for merging <a href="https://github.com/nushell/nushell/pull/19743">my fix</a> in record time.</small>
 
 <small>And by the way, Nushell is awesome! You can check it out <a href="https://www.nushell.sh/">here</a>.</small>
