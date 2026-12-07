@@ -81,8 +81,9 @@ from whatever is in the foreground, the kernel normally stops a background
 process with `SIGTTOU` <sup><a href="#signals">(2)</a></sup> if it tries to
 change terminal settings (and stops background reads with `SIGTTIN`
 <sup><a href="#signals">(2)</a></sup>).
-However, interactive shells ignore both job-control stop signals at startup
-because otherwise they'd suspend themselves. In particular,
+However, interactive shells ignore both job-control stop signals at startup so
+they never accidentally suspend themselves, since there's usually no parent
+shell above them to resume them. In particular,
 [`tcsetpgrp`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/tcsetpgrp.html)
 counts as changing a terminal setting, so without ignoring `SIGTTOU`, a
 backgrounded shell would stop itself the moment it tried to reclaim the terminal
@@ -115,8 +116,9 @@ prompt by sending `\x1b[6n` (a cursor position query) and reading the terminal's
 reply. Earlier,
 ignoring `SIGTTOU` let Nushell change terminal settings from the background
 anyway. Reading doesn't work like that: the kernel never lets a background
-process read from the terminal, so since Nushell ignores `SIGTTIN` and can't be
-stopped, the kernel refuses the read outright with an I/O error (`EIO`). The
+process read from the terminal. Normally it would stop the process with
+`SIGTTIN`, but since Nushell ignores `SIGTTIN`, the kernel refuses the read with
+an I/O error (`EIO`) instead. The
 terminal library underneath (`crossterm`) ignores the error and
 retries in a loop (or times out if `pbcopy` eats the reply first, and Nushell
 retries the prompt), so now both processes are stuck. Oh no...
