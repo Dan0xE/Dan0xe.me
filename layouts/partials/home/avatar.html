@@ -1,12 +1,15 @@
 {{ if and (isset .Site.Params "avatarurl") (not (isset .Site.Params "gravatar")) }}
   {{ with .Site.Params.avatarURL }}
-    <div class="avatar">
+    {{- $.Store.Set "hasAnimatedAvatar" true -}}
+    <div class="avatar" data-avatar-animated>
       <img
+        class="avatar-fallback"
         src="{{ . | relURL }}"
         alt=""
         width="112"
         height="112"
       />
+      <canvas class="avatar-canvas" aria-hidden="true"></canvas>
     </div>
   {{ end }}
 {{ end }}

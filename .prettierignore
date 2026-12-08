@@ -1,3 +1,5 @@
 themes/hugo-coder/
 public/
 resources/
+experimental/
+assets/js/avatar.js
