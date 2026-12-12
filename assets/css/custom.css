@@ -1084,8 +1084,10 @@ body[data-theme="dark"] .avatar img {
   padding-top: 1.6rem;
   padding-bottom: 1.6rem;
   font-family: var(--font-sans);
-  font-size: 1.3rem;
-  font-weight: 450;
+  font-feature-settings: "lnum" 1;
+  font-size: 1.7rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 440;
 }
 
 .footer-links {
