@@ -1019,7 +1019,7 @@ body[data-theme="dark"] .avatar img {
 }
 
 .kudos-button:hover:not(:disabled) {
-  color: var(--accent);
+  color: var(--ink);
   background: var(--accent-soft);
   border-color: var(--accent);
 }
@@ -1033,14 +1033,21 @@ body[data-theme="dark"] .avatar img {
 }
 
 .kudos-button.is-voted {
-  color: var(--accent);
+  color: var(--ink);
   background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 .kudos-icon {
   flex: 0 0 auto;
-  transition: transform var(--transition);
+  transition:
+    color var(--transition),
+    transform var(--transition);
+}
+
+.kudos-button:hover:not(:disabled) .kudos-icon,
+.kudos-button.is-voted .kudos-icon {
+  color: var(--accent-hover);
 }
 
 .kudos-button:hover:not(:disabled) .kudos-icon {
