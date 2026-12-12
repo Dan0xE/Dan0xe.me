@@ -138,7 +138,7 @@ participants:
     hidden: true
 steps:
   - show: [pbcopy]
-    highlight: [nu, pbcopy]
+    highlight: [pbcopy]
     state:
       pbcopy: running
     event:
@@ -146,7 +146,7 @@ steps:
       to: pbcopy
       label: "start pbcopy"
       tone: accent
-  - highlight: [term, pbcopy]
+  - highlight: [pbcopy]
     state:
       nu: background
       pbcopy: { value: foreground, tone: accent }
