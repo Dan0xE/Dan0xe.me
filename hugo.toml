@@ -17,6 +17,20 @@ math = true
 mainSections = ["posts"]
 customCSS = ["css/custom.css"]
 
+[params.giscus]
+repo = "Dan0xe/Dan0xe.me"
+repoID = "R_kgDONhMBVg"
+category = "Comments"
+categoryID = "DIC_kwDONhMBVs4DNS2U"
+mapping = "pathname"
+strict = "0"
+reactionsEnabled = "0"
+emitMetadata = "0"
+inputPosition = "top"
+theme = "preferred_color_scheme"
+lang = "en"
+loading = "lazy"
+
 [[params.social]]
 name = "GitHub"
 icon = "fa fa-github fa-2x"
@@ -89,7 +103,7 @@ home = ["HTML", "RSS", "kudosmanifest"]
 [[server.headers]]
 for = "/**"
 [server.headers.values]
-Content-Security-Policy = "default-src 'self' dan0xe.me; script-src 'self' 'unsafe-inline' cdn.jsdelivr.net *.cloudflareinsights.com; style-src 'self' 'unsafe-inline' cdn.jsdelivr.net fonts.googleapis.com; img-src 'self' data: github.com; font-src 'self' cdn.jsdelivr.net fonts.gstatic.com data:; connect-src 'self' *.cloudflareinsights.com"
+Content-Security-Policy = "default-src 'self' dan0xe.me; script-src 'self' 'unsafe-inline' cdn.jsdelivr.net *.cloudflareinsights.com giscus.app; style-src 'self' 'unsafe-inline' cdn.jsdelivr.net fonts.googleapis.com giscus.app; img-src 'self' data: github.com; font-src 'self' cdn.jsdelivr.net fonts.gstatic.com data:; connect-src 'self' *.cloudflareinsights.com; frame-src 'self' giscus.app"
 Referrer-Policy = "strict-origin-when-cross-origin"
 X-Content-Type-Options = "nosniff"
 X-Frame-Options = "DENY"

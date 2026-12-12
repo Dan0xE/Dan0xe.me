@@ -1074,6 +1074,16 @@ body[data-theme="dark"] .avatar img {
   border-right-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
+.post .comments {
+  margin-top: 4rem;
+}
+
+.giscus,
+.giscus-frame {
+  width: 100%;
+  border: 0;
+}
+
 /* Footer */
 .site-footer {
   color: var(--ink-muted);

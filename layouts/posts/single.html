@@ -89,6 +89,10 @@
           Revision history
         </a>
       </footer>
+
+      {{- if and .Site.Params.giscus.repoID .Site.Params.giscus.categoryID -}}
+        {{ partial "posts/giscus.html" . }}
+      {{- end -}}
     </article>
   </div>
 {{ end }}
