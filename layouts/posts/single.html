@@ -90,9 +90,7 @@
         </a>
       </footer>
 
-      {{- if and .Site.Params.giscus.repoID .Site.Params.giscus.categoryID -}}
-        {{ partial "posts/giscus.html" . }}
-      {{- end -}}
+      {{ partial "posts/giscus.html" . }}
     </article>
   </div>
 {{ end }}

@@ -27,9 +27,7 @@ strict = "0"
 reactionsEnabled = "0"
 emitMetadata = "0"
 inputPosition = "top"
-theme = "preferred_color_scheme"
 lang = "en"
-loading = "lazy"
 
 [[params.social]]
 name = "GitHub"

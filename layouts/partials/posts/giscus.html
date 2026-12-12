@@ -1,0 +1,72 @@
+{{- with .Site.Params.giscus -}}
+  <div
+    class="comments"
+    data-repo="{{ .repo }}"
+    data-repo-id="{{ .repoID }}"
+    data-category="{{ .category }}"
+    data-category-id="{{ .categoryID }}"
+    data-mapping="{{ .mapping }}"
+    data-strict="{{ .strict }}"
+    data-reactions-enabled="{{ .reactionsEnabled }}"
+    data-emit-metadata="{{ .emitMetadata }}"
+    data-input-position="{{ .inputPosition }}"
+    data-lang="{{ .lang }}"
+  ></div>
+  <script>
+    (() => {
+      const container = document.querySelector('.comments');
+
+      const currentTheme = () =>
+        document.body.classList.contains('colorscheme-dark') ? 'dark' : 'light';
+
+      let mountedTheme = null;
+
+      // if the theme changed while giscus was loading, sync it once it's ready
+      const onMessage = (event) => {
+        if (event.origin !== 'https://giscus.app' || !event.data?.giscus) {
+          return;
+        }
+        window.removeEventListener('message', onMessage);
+
+        const theme = currentTheme();
+        if (theme === mountedTheme) return;
+
+        event.source.postMessage(
+          { giscus: { setConfig: { theme } } },
+          'https://giscus.app',
+        );
+      };
+
+      const mount = () => {
+        mountedTheme = currentTheme();
+        window.addEventListener('message', onMessage);
+
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+
+        for (const attr of container.attributes) {
+          if (attr.name.startsWith('data-')) {
+            script.setAttribute(attr.name, attr.value);
+          }
+        }
+        script.setAttribute('data-theme', mountedTheme);
+
+        container.appendChild(script);
+      };
+
+      // don't mount until the user scrolls close, otherwise toggling at the top
+      // leaves a stale theme
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries[0].isIntersecting) return;
+          observer.disconnect();
+          mount();
+        },
+        { rootMargin: '400px 0px' },
+      );
+      observer.observe(container);
+    })();
+  </script>
+{{- end -}}
