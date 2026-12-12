@@ -1419,7 +1419,7 @@ body[data-theme="dark"] .avatar img {
 
 .diag-title {
   fill: var(--ink-muted);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 450;
 }
 
@@ -1460,18 +1460,18 @@ body[data-theme="dark"] .avatar img {
 
 .diag-card-name {
   fill: var(--ink);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
 }
 
 .diag-card-state {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .diag-node-value {
   fill: var(--ink);
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
 }
 
@@ -1565,13 +1565,13 @@ body[data-theme="dark"] .avatar img {
 }
 
 .diag-label {
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 440;
 }
 
 .diag-sublabel {
   fill: var(--ink-muted);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .diag-note-box {
@@ -1592,13 +1592,13 @@ body[data-theme="dark"] .avatar img {
 
 .diag-note-label {
   fill: var(--ink);
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 440;
 }
 
 .diag-note-sub {
   fill: var(--ink-muted);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .diag-ink--neutral {
@@ -1635,6 +1635,31 @@ body[data-theme="dark"] .avatar img {
 
 .diag-fill--hot {
   fill: var(--avatar-ink-hot);
+}
+
+@media (max-width: 600px) {
+  .diagram--bordered .diagram-stage {
+    padding: 1.2rem 0.4rem 0.8rem;
+  }
+
+  .diagram--bordered .diagram-controls {
+    gap: 0.9rem;
+    padding: 1rem 1.2rem;
+    font-size: 1.5rem;
+  }
+
+  .diagram-btn {
+    padding: 0.45rem 0.95rem;
+  }
+
+  .diagram--graph .diagram-stage {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .diagram--graph .diag-svg {
+    min-width: 520px;
+  }
 }
 
 @media (max-width: 768px) {
