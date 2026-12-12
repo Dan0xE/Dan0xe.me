@@ -1,6 +1,5 @@
 {{- $scripts := slice
   (dict "flag" "hasAnimatedAvatar" "path" "js/avatar.js")
-  (dict "flag" "hasKudos" "path" "js/kudos.js")
   (dict "flag" "hasDiagram" "path" "js/diagram.js")
 -}}
 {{- range $scripts -}}
@@ -17,6 +16,9 @@
       ></script>
     {{- end -}}
   {{- end -}}
+{{- end -}}
+{{- if .Store.Get "hasKudos" -}}
+  <script src="https://kudos.dan0xe.me/v1/kudos.js" defer></script>
 {{- end -}}
 {{- if .Store.Get "hasMermaid" -}}
   <script type="module">
