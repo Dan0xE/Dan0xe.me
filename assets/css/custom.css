@@ -1004,9 +1004,10 @@ body[data-theme="dark"] .avatar img {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  padding: 0.45rem 1.2rem;
+  padding: 0.65rem 1.3rem;
   color: var(--ink-muted);
   font: inherit;
+  line-height: 1;
   background: transparent;
   border: 1px solid var(--hairline);
   border-radius: 999px;
@@ -1047,21 +1048,23 @@ body[data-theme="dark"] .avatar img {
 }
 
 .kudos-count {
-  font-variant-numeric: tabular-nums;
+  padding-right: 0.75rem;
+  font-feature-settings:
+    "lnum" 1,
+    "tnum" 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 500;
+  border-right: 1px solid var(--hairline);
+  transition: border-color var(--transition);
 }
 
 .kudos-count:empty {
   display: none;
 }
 
-.kudos-count::before {
-  margin-right: 0.7rem;
-  color: var(--hairline);
-  content: "·";
-}
-
-.kudos-button.is-voted .kudos-count::before {
-  color: color-mix(in srgb, var(--accent) 45%, transparent);
+.kudos-button:hover:not(:disabled) .kudos-count,
+.kudos-button.is-voted .kudos-count {
+  border-right-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 /* Footer */
