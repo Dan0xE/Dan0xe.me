@@ -1315,11 +1315,11 @@ body[data-theme="dark"] .avatar img {
   align-items: center;
   justify-content: center;
   padding: 0.5rem 1.15rem;
-  color: var(--ink-muted);
+  color: var(--ink);
   font: inherit;
   white-space: nowrap;
   background: transparent;
-  border: 1px solid var(--hairline);
+  border: 1px solid color-mix(in srgb, var(--ink-muted) 40%, var(--hairline));
   border-radius: 999px;
   cursor: pointer;
   transition:
@@ -1418,14 +1418,14 @@ body[data-theme="dark"] .avatar img {
 }
 
 .diag-title {
-  fill: var(--ink-muted);
+  fill: var(--ink);
   font-size: 15px;
-  font-weight: 450;
+  font-weight: 500;
 }
 
 .diag-lifeline {
-  stroke: var(--hairline);
-  stroke-width: 1;
+  stroke: color-mix(in srgb, var(--ink-muted) 50%, var(--hairline));
+  stroke-width: 1.25;
   stroke-dasharray: 3 4;
   transition: opacity 220ms ease;
 }
@@ -1436,9 +1436,9 @@ body[data-theme="dark"] .avatar img {
 
 .diag-card-box,
 .diag-cell-box {
-  fill: var(--canvas);
-  stroke: var(--hairline);
-  stroke-width: 1;
+  fill: color-mix(in srgb, var(--surface) 60%, var(--canvas));
+  stroke: color-mix(in srgb, var(--ink-muted) 50%, var(--hairline));
+  stroke-width: 1.25;
   transition:
     fill 200ms ease,
     stroke 200ms ease;
@@ -1446,16 +1446,16 @@ body[data-theme="dark"] .avatar img {
 
 .diag-card-box.diag-tone--accent,
 .diag-cell-box.diag-tone--accent {
-  fill: color-mix(in srgb, var(--accent-soft) 70%, var(--canvas));
-  stroke: var(--accent);
-  stroke-width: 1.25;
+  fill: color-mix(in srgb, var(--accent-soft) 85%, var(--canvas));
+  stroke: var(--accent-hover);
+  stroke-width: 1.5;
 }
 
 .diag-card-box.diag-tone--hot,
 .diag-cell-box.diag-tone--hot {
-  fill: color-mix(in srgb, var(--avatar-ink-hot) 10%, var(--canvas));
+  fill: color-mix(in srgb, var(--avatar-ink-hot) 15%, var(--canvas));
   stroke: var(--avatar-ink-hot);
-  stroke-width: 1.25;
+  stroke-width: 1.5;
 }
 
 .diag-card-name {
@@ -1466,6 +1466,7 @@ body[data-theme="dark"] .avatar img {
 
 .diag-card-state {
   font-size: 14px;
+  font-weight: 500;
 }
 
 .diag-node-value {
@@ -1500,7 +1501,7 @@ body[data-theme="dark"] .avatar img {
     .diag-note-label,
     .diag-note-sub
   ) {
-  opacity: 0.45;
+  opacity: 0.68;
 }
 
 @media (hover: hover) {
@@ -1513,7 +1514,7 @@ body[data-theme="dark"] .avatar img {
       .diag-note-label,
       .diag-note-sub
     ) {
-    opacity: 0.85;
+    opacity: 0.95;
   }
 }
 
@@ -1533,7 +1534,7 @@ body[data-theme="dark"] .avatar img {
 
 .diag-arrow {
   fill: none;
-  stroke-width: 1.5;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -1559,50 +1560,50 @@ body[data-theme="dark"] .avatar img {
 
 .diag-marker {
   fill: none;
-  stroke-width: 1.5;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .diag-label {
   font-size: 16px;
-  font-weight: 440;
+  font-weight: 500;
 }
 
 .diag-sublabel {
-  fill: var(--ink-muted);
+  fill: color-mix(in srgb, var(--ink) 75%, var(--ink-muted));
   font-size: 13.5px;
 }
 
 .diag-note-box {
   fill: var(--surface);
-  stroke: var(--hairline);
-  stroke-width: 1;
+  stroke: color-mix(in srgb, var(--ink-muted) 50%, var(--hairline));
+  stroke-width: 1.25;
 }
 
 .diag-note-box.diag-tone--accent {
-  fill: color-mix(in srgb, var(--accent-soft) 65%, var(--canvas));
-  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+  fill: color-mix(in srgb, var(--accent-soft) 80%, var(--canvas));
+  stroke: var(--accent-hover);
 }
 
 .diag-note-box.diag-tone--hot {
-  fill: color-mix(in srgb, var(--avatar-ink-hot) 10%, var(--canvas));
-  stroke: color-mix(in srgb, var(--avatar-ink-hot) 45%, transparent);
+  fill: color-mix(in srgb, var(--avatar-ink-hot) 15%, var(--canvas));
+  stroke: var(--avatar-ink-hot);
 }
 
 .diag-note-label {
   fill: var(--ink);
   font-size: 15.5px;
-  font-weight: 440;
+  font-weight: 500;
 }
 
 .diag-note-sub {
-  fill: var(--ink-muted);
+  fill: color-mix(in srgb, var(--ink) 75%, var(--ink-muted));
   font-size: 13.5px;
 }
 
 .diag-ink--neutral {
-  fill: var(--ink-muted);
+  fill: color-mix(in srgb, var(--ink) 78%, var(--ink-muted));
 }
 
 .diag-ink--accent {
@@ -1614,11 +1615,11 @@ body[data-theme="dark"] .avatar img {
 }
 
 .diag-stroke--neutral {
-  stroke: var(--ink-muted);
+  stroke: color-mix(in srgb, var(--ink) 70%, var(--ink-muted));
 }
 
 .diag-stroke--accent {
-  stroke: var(--accent);
+  stroke: var(--accent-hover);
 }
 
 .diag-stroke--hot {
@@ -1626,11 +1627,11 @@ body[data-theme="dark"] .avatar img {
 }
 
 .diag-fill--neutral {
-  fill: var(--ink-muted);
+  fill: color-mix(in srgb, var(--ink) 70%, var(--ink-muted));
 }
 
 .diag-fill--accent {
-  fill: var(--accent);
+  fill: var(--accent-hover);
 }
 
 .diag-fill--hot {
