@@ -13,7 +13,7 @@
   --code-bg: #eceeeb;
   --code-ink: #252a27;
   --code-border: #d7dbd6;
-  --font-display: "Poiret One", "Trebuchet MS", sans-serif;
+  --font-display: "Alegreya SC", "Alegreya SC Fallback", serif;
   --font-sans: "Alegreya", "Alegreya Fallback", serif;
   --font-mono: "Inconsolata", "Inconsolata Fallback", monospace;
   --prose-width: 68rem;
