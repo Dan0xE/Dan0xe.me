@@ -123,23 +123,80 @@ the error and retries in a loop. Even if `pbcopy` eats the reply first and the q
 just falls back, draws the prompt anyway, and sits waiting for keystrokes that
 `pbcopy` keeps swallowing. Either way, both processes are now stuck. Oh no...
 
-```mermaid
-sequenceDiagram
-    participant Terminal
-    participant nu as Nushell (background)
-    participant pbcopy as pbcopy (foreground)
-
-    nu->>pbcopy: start pbcopy
-    nu->>Terminal: hand control to pbcopy
-    Note over nu: echo hi finishes, pipe closes
-    nu->>Terminal: switch to raw mode
-    Note over Terminal: Ctrl+C, Ctrl+D, Ctrl+Z disabled
-    nu->>Terminal: read for next prompt
-    Terminal-->>nu: EIO (retries in loop)
-    Note over pbcopy: Ctrl+C/D/Z arrive as plain input
+```diagram
+title: "`pbcopy | echo hi`"
+border: true
+participants:
+  - id: term
+    label: Terminal
+    state: cooked
+  - id: nu
+    label: Nushell
+    state: foreground
+  - id: pbcopy
+    label: pbcopy
+    hidden: true
+steps:
+  - show: [pbcopy]
+    highlight: [nu, pbcopy]
+    state:
+      pbcopy: running
+    event:
+      from: nu
+      to: pbcopy
+      label: "start pbcopy"
+      tone: accent
+  - highlight: [term, pbcopy]
+    state:
+      nu: background
+      pbcopy: { value: foreground, tone: accent }
+    event:
+      from: nu
+      to: term
+      label: "hand control to pbcopy"
+      tone: accent
+  - highlight: [nu]
+    event:
+      kind: note
+      over: nu
+      label: "echo hi finishes and its pipe closes"
+      tone: neutral
+  - highlight:
+      - { id: term, tone: hot }
+    state:
+      term: { value: "raw (no Ctrl+C/D/Z)", tone: hot }
+    event:
+      from: nu
+      to: term
+      label: "switch to raw mode"
+      tone: hot
+  - highlight: [nu]
+    event:
+      from: nu
+      to: term
+      label: "read for next prompt"
+      tone: accent
+  - highlight:
+      - { id: nu, tone: hot }
+    state:
+      nu: { value: "stuck (EIO)", tone: hot }
+    event:
+      kind: dashed
+      from: term
+      to: nu
+      label: "EIO (retries in loop)"
+      tone: hot
+      loop: true
+  - highlight:
+      - { id: pbcopy, tone: hot }
+    state:
+      pbcopy: { value: "reads 0x03, 0x04, 0x1a", tone: hot }
+    event:
+      from: term
+      to: pbcopy
+      label: "Ctrl+C/D/Z arrive as plain input"
+      tone: hot
 ```
-
-<br />
 
 BTW: Any external command that sits around without writing to stdout hits the same freeze when the right side doesn't read from the pipe, like `^sleep 10 | get foo` (you're stuck until the 10 seconds are up). You can try it out yourself on macOS or Linux, for example with Nushell 0.117.0 (the fix is already on `main`)!
 

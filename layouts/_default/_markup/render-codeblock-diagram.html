@@ -1,0 +1,3 @@
+{{- $spec := .Inner | transform.Unmarshal -}}
+{{- $id := .Attributes.id | default (printf "diagram-%d" .Ordinal) -}}
+{{- partial "diagram.html" (dict "page" .Page "id" $id "spec" $spec) -}}

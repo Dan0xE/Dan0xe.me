@@ -3,4 +3,5 @@ public/
 resources/
 experimental/
 assets/js/avatar.js
+assets/js/diagram.js
 workers/

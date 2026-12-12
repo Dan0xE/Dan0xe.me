@@ -1,0 +1,99 @@
+{{- $page := .page -}}
+{{- $spec := .spec -}}
+{{- $id := .id -}}
+{{- $page.Store.Set "hasDiagram" true -}}
+{{- $title := index $spec "title" | default "Interactive diagram" -}}
+{{- $classes := "diagram" -}}
+{{- if index $spec "border" -}}
+  {{- $classes = "diagram diagram--bordered" -}}
+{{- end -}}
+{{- $steps := index $spec "steps" -}}
+{{- $stepCount := len $steps -}}
+{{- $hasCaption := false -}}
+{{- range $steps -}}
+  {{- if index . "caption" -}}
+    {{- $hasCaption = true -}}
+  {{- end -}}
+{{- end -}}
+<figure
+  class="{{ $classes }}"
+  id="{{ $id }}"
+  data-diagram
+  tabindex="0"
+  aria-label="{{ replace $title "`" "" }}"
+>
+  <div class="diagram-stage" data-diagram-stage></div>
+  {{- if $hasCaption -}}
+    <figcaption class="diagram-caption" data-diagram-caption aria-live="polite">
+      {{- if gt $stepCount 0 -}}
+        {{- index (index $steps (sub $stepCount 1)) "caption" | default "" -}}
+      {{- end -}}
+    </figcaption>
+  {{- end -}}
+  <div
+    class="diagram-controls"
+    role="group"
+    aria-label="Diagram playback controls"
+  >
+    <div class="diagram-actions">
+      <button
+        type="button"
+        class="diagram-btn"
+        data-diagram-prev
+        aria-label="Previous step"
+      >
+        &lsaquo; Prev
+      </button>
+      <button
+        type="button"
+        class="diagram-btn"
+        data-diagram-next
+        aria-label="Next step"
+      >
+        Next &rsaquo;
+      </button>
+      <button
+        type="button"
+        class="diagram-btn diagram-btn--play"
+        data-diagram-play
+        aria-label="Replay diagram"
+      >
+        Replay
+      </button>
+    </div>
+    <div class="diagram-progress">
+      <div
+        class="diagram-dots"
+        data-diagram-dots
+        role="tablist"
+        aria-label="Diagram steps"
+      ></div>
+      <span class="diagram-count" data-diagram-count>
+        {{- if gt $stepCount 0 -}}{{ $stepCount }} / {{ $stepCount }}{{- end -}}
+      </span>
+    </div>
+  </div>
+  <noscript>
+    <div class="diagram-fallback">
+      <p class="diagram-fallback-title">{{ $title | $page.RenderString }}</p>
+      {{- if $steps -}}
+        <ol>
+          {{- range $steps -}}
+            {{- $line := index . "caption" -}}
+            {{- if not $line -}}
+              {{- with index . "event" -}}
+                {{- $line = index . "label" -}}
+              {{- end -}}
+            {{- end -}}
+            {{- with $line -}}
+              <li>{{ . | $page.RenderString }}</li>
+            {{- end -}}
+          {{- end -}}
+        </ol>
+      {{- end -}}
+    </div>
+  </noscript>
+  <script type="application/json" class="diagram-spec">
+    {{- $spec | jsonify | safeJS -}}
+  </script>
+</figure>

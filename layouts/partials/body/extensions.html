@@ -1,27 +1,21 @@
-{{- if .Store.Get "hasAnimatedAvatar" -}}
-  {{- if hugo.IsServer -}}
-    {{- $avatarScript := resources.Get "js/avatar.js" -}}
-    <script src="{{ $avatarScript.RelPermalink }}" defer></script>
-  {{- else -}}
-    {{- $avatarScript := resources.Get "js/avatar.js" | minify | fingerprint -}}
-    <script
-      src="{{ $avatarScript.RelPermalink }}"
-      integrity="{{ $avatarScript.Data.Integrity }}"
-      defer
-    ></script>
-  {{- end -}}
-{{- end -}}
-{{- if .Store.Get "hasKudos" -}}
-  {{- if hugo.IsServer -}}
-    {{- $kudosScript := resources.Get "js/kudos.js" -}}
-    <script src="{{ $kudosScript.RelPermalink }}" defer></script>
-  {{- else -}}
-    {{- $kudosScript := resources.Get "js/kudos.js" | minify | fingerprint -}}
-    <script
-      src="{{ $kudosScript.RelPermalink }}"
-      integrity="{{ $kudosScript.Data.Integrity }}"
-      defer
-    ></script>
+{{- $scripts := slice
+  (dict "flag" "hasAnimatedAvatar" "path" "js/avatar.js")
+  (dict "flag" "hasKudos" "path" "js/kudos.js")
+  (dict "flag" "hasDiagram" "path" "js/diagram.js")
+-}}
+{{- range $scripts -}}
+  {{- if $.Store.Get .flag -}}
+    {{- if hugo.IsServer -}}
+      {{- $script := resources.Get .path -}}
+      <script src="{{ $script.RelPermalink }}" defer></script>
+    {{- else -}}
+      {{- $script := resources.Get .path | minify | fingerprint -}}
+      <script
+        src="{{ $script.RelPermalink }}"
+        integrity="{{ $script.Data.Integrity }}"
+        defer
+      ></script>
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- if .Store.Get "hasMermaid" -}}

@@ -1224,6 +1224,419 @@ body[data-theme="dark"] .avatar img {
   color: var(--accent);
 }
 
+/* Interactive diagrams stuff */
+.content figure.diagram {
+  margin: 3.2rem 0;
+  padding: 0;
+  color: var(--ink);
+  text-align: left;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  outline: none;
+}
+
+.content figure.diagram.diagram--bordered {
+  border: 1px solid var(--hairline);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.diagram:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.diagram-stage {
+  padding: 1.6rem 0 1rem;
+  line-height: 0;
+}
+
+.diagram--bordered .diagram-stage {
+  padding: 1.6rem 1.2rem 1rem;
+}
+
+.diag-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.diagram-caption {
+  padding: 0 0 1.2rem;
+  color: var(--ink-muted);
+  font-size: 1.7rem;
+  line-height: 2.4rem;
+  text-align: left;
+  hyphens: none;
+}
+
+.diagram--bordered .diagram-caption {
+  padding: 0 1.8rem 1.2rem;
+}
+
+.diagram-caption code {
+  color: var(--code-ink);
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+}
+
+.diagram-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.2rem 0;
+  font-size: 1.6rem;
+  font-weight: 440;
+  line-height: 1;
+  border-top: 1px solid var(--hairline);
+}
+
+.diagram--bordered .diagram-controls {
+  padding: 1.1rem 1.8rem;
+  background: var(--surface);
+}
+
+.diagram-actions,
+.diagram-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.diagram-progress {
+  gap: 1.2rem;
+}
+
+.diagram-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.15rem;
+  color: var(--ink-muted);
+  font: inherit;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    color var(--transition),
+    border-color var(--transition),
+    background-color var(--transition);
+}
+
+.diagram-btn--play {
+  border-color: transparent;
+}
+
+@media (hover: hover) {
+  .diagram-btn:hover:not(:disabled) {
+    color: var(--ink);
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .diagram-btn--play:hover:not(:disabled) {
+    border-color: transparent;
+  }
+}
+
+.diagram-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.diagram-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.diagram-dot {
+  position: relative;
+  width: 0.6rem;
+  height: 0.6rem;
+  padding: 0;
+  background: var(--hairline);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    width var(--transition),
+    background-color var(--transition);
+}
+
+.diagram-dot::before {
+  position: absolute;
+  inset: -0.6rem;
+  content: "";
+}
+
+.diagram-dot.is-past {
+  background: color-mix(in srgb, var(--accent) 45%, var(--hairline));
+}
+
+.diagram-dot.is-active {
+  width: 1.8rem;
+  background: var(--accent);
+}
+
+.diagram-count {
+  color: var(--ink-muted);
+  font-feature-settings:
+    "lnum" 1,
+    "tnum" 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+.diagram-fallback {
+  padding: 1.2rem 0;
+  font-size: 1.7rem;
+  line-height: 2.4rem;
+}
+
+.diagram-fallback-title {
+  margin: 0 0 0.8rem;
+  font-weight: 600;
+}
+
+/* SVG internals stuff */
+.diag-svg text {
+  font-family: var(--font-sans);
+  font-feature-settings: "lnum" 1;
+  font-variant-numeric: lining-nums;
+}
+
+.diag-code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  font-style: normal;
+}
+
+.diag-title {
+  fill: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 450;
+}
+
+.diag-lifeline {
+  stroke: var(--hairline);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  transition: opacity 220ms ease;
+}
+
+.diag-card {
+  transition: opacity 220ms ease;
+}
+
+.diag-card-box,
+.diag-cell-box {
+  fill: var(--canvas);
+  stroke: var(--hairline);
+  stroke-width: 1;
+  transition:
+    fill 200ms ease,
+    stroke 200ms ease;
+}
+
+.diag-card-box.diag-tone--accent,
+.diag-cell-box.diag-tone--accent {
+  fill: color-mix(in srgb, var(--accent-soft) 70%, var(--canvas));
+  stroke: var(--accent);
+  stroke-width: 1.25;
+}
+
+.diag-card-box.diag-tone--hot,
+.diag-cell-box.diag-tone--hot {
+  fill: color-mix(in srgb, var(--avatar-ink-hot) 10%, var(--canvas));
+  stroke: var(--avatar-ink-hot);
+  stroke-width: 1.25;
+}
+
+.diag-card-name {
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.diag-card-state {
+  font-size: 13px;
+}
+
+.diag-node-value {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.diag-row.is-clickable {
+  cursor: pointer;
+}
+
+.diag-row
+  :is(
+    .diag-arrow,
+    .diag-dot,
+    .diag-label,
+    .diag-sublabel,
+    .diag-note-label,
+    .diag-note-sub
+  ) {
+  transition: opacity 280ms ease;
+}
+
+.diag-row.is-past
+  :is(
+    .diag-arrow,
+    .diag-dot,
+    .diag-label,
+    .diag-sublabel,
+    .diag-note-label,
+    .diag-note-sub
+  ) {
+  opacity: 0.45;
+}
+
+@media (hover: hover) {
+  .diag-row.is-past:hover
+    :is(
+      .diag-arrow,
+      .diag-dot,
+      .diag-label,
+      .diag-sublabel,
+      .diag-note-label,
+      .diag-note-sub
+    ) {
+    opacity: 0.85;
+  }
+}
+
+.diag-row-hit {
+  fill: transparent;
+}
+
+.diag-label-bg {
+  fill: var(--canvas);
+}
+
+.diag-arrow-halo {
+  fill: none;
+  stroke: var(--canvas);
+  stroke-width: 6;
+}
+
+.diag-arrow {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.diag-arrow--dashed {
+  stroke-dasharray: 5 4;
+}
+
+.diag-arrow--loop.is-looping {
+  stroke-dasharray: 6 4;
+  animation: diag-dash-flow 0.9s linear infinite;
+}
+
+@keyframes diag-dash-flow {
+  from {
+    stroke-dashoffset: 20;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.diag-marker {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.diag-label {
+  font-size: 14.5px;
+  font-weight: 440;
+}
+
+.diag-sublabel {
+  fill: var(--ink-muted);
+  font-size: 12.5px;
+}
+
+.diag-note-box {
+  fill: var(--surface);
+  stroke: var(--hairline);
+  stroke-width: 1;
+}
+
+.diag-note-box.diag-tone--accent {
+  fill: color-mix(in srgb, var(--accent-soft) 65%, var(--canvas));
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.diag-note-box.diag-tone--hot {
+  fill: color-mix(in srgb, var(--avatar-ink-hot) 10%, var(--canvas));
+  stroke: color-mix(in srgb, var(--avatar-ink-hot) 45%, transparent);
+}
+
+.diag-note-label {
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 440;
+}
+
+.diag-note-sub {
+  fill: var(--ink-muted);
+  font-size: 12.5px;
+}
+
+.diag-ink--neutral {
+  fill: var(--ink-muted);
+}
+
+.diag-ink--accent {
+  fill: var(--accent-hover);
+}
+
+.diag-ink--hot {
+  fill: var(--avatar-ink-hot);
+}
+
+.diag-stroke--neutral {
+  stroke: var(--ink-muted);
+}
+
+.diag-stroke--accent {
+  stroke: var(--accent);
+}
+
+.diag-stroke--hot {
+  stroke: var(--avatar-ink-hot);
+}
+
+.diag-fill--neutral {
+  fill: var(--ink-muted);
+}
+
+.diag-fill--accent {
+  fill: var(--accent);
+}
+
+.diag-fill--hot {
+  fill: var(--avatar-ink-hot);
+}
+
 @media (max-width: 768px) {
   .content {
     padding: 3.6rem 0 5.6rem;
