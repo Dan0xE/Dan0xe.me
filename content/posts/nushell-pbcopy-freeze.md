@@ -1,4 +1,5 @@
 +++
+id = "88cd429bb885"
 title = "Investigating a Nushell freeze"
 date = "2026-12-06T19:30:31+01:00"
 description = "And how I ended up fixing it."

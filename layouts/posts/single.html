@@ -2,6 +2,13 @@
 
 {{ define "content" }}
   {{ $hasNotes := .HasShortcode "sidenote" }}
+  {{- $kudosId := .Params.id -}}
+  {{- if and (not $kudosId) (not .Draft) -}}
+    {{- errorf "Post %q is missing a front-matter `id`" .File.Path -}}
+  {{- end -}}
+  {{- if $kudosId -}}
+    {{- .Store.Set "hasKudos" true -}}
+  {{- end -}}
   <div
     class="container post-layout {{ if $hasNotes }}
       post-layout--with-notes
@@ -44,8 +51,39 @@
         {{ .Content }}
       </div>
 
-      <footer class="revision-history">
+      <footer class="post-footer">
+        {{- if $kudosId -}}
+          <button
+            type="button"
+            class="kudos-button"
+            data-kudos-id="{{ $kudosId }}"
+            data-kudos-endpoint="{{ .Site.Params.kudosEndpoint | default "/api/kudos" }}"
+            aria-label="Give kudos"
+            aria-pressed="false"
+            title="Give kudos"
+            disabled
+          >
+            <svg
+              class="kudos-icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="17 11 12 6 7 11"></polyline>
+              <polyline points="17 18 12 13 7 18"></polyline>
+            </svg>
+            <span class="kudos-label">Give kudos</span>
+            <span class="kudos-count" aria-hidden="true"></span>
+          </button>
+        {{- end -}}
         <a
+          class="revision-history-link"
           href="https://github.com/Dan0xE/Dan0xe.me/commits/main/content/{{ .File.Path }}"
         >
           Revision history

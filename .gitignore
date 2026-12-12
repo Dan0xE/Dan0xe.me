@@ -18,3 +18,9 @@ node_modules
 .idea
 
 /experimental/
+
+# Kudos Cloudflare Worker
+/workers/kudos/target/
+/workers/kudos/build/
+/workers/kudos/.wrangler/
+/workers/kudos/.dev.vars

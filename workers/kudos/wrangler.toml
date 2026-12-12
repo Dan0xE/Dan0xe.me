@@ -1,0 +1,21 @@
+name = "dan0xe-kudos"
+main = "build/index.js"
+compatibility_date = "2026-01-01"
+routes = [{ pattern = "dan0xe.me/api/kudos/*", zone_name = "dan0xe.me" }]
+
+[build]
+command = "worker-build --release"
+
+[vars]
+ALLOWED_ORIGIN = "https://dan0xe.me"
+MANIFEST_URL = "https://dan0xe.me/kudos-posts.json"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dan0xe-kudos"
+database_id = "0f624f64-308e-4ade-a702-7248d9ee20c6"
+migrations_dir = "migrations"
+
+[observability.logs]
+enabled = true
+invocation_logs = true

@@ -975,25 +975,93 @@ body[data-theme="dark"] .avatar img {
   font-weight: 620;
 }
 
-.revision-history {
+.post-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6rem;
   margin-top: 6.4rem;
   padding-top: 1.8rem;
   font-family: var(--font-sans);
   font-size: 1.7rem;
   font-weight: 440;
   line-height: 2.3rem;
-  text-align: left;
   border-top: 1px solid var(--hairline);
 }
 
-.revision-history a {
+.revision-history-link {
   color: var(--ink-muted);
   text-decoration: none;
 }
 
-.revision-history a:hover {
+.revision-history-link:hover {
   color: var(--accent);
   text-decoration: underline;
+}
+
+.kudos-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 1.2rem;
+  color: var(--ink-muted);
+  font: inherit;
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    color var(--transition),
+    border-color var(--transition),
+    background-color var(--transition);
+}
+
+.kudos-button:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.kudos-button:disabled {
+  cursor: default;
+}
+
+.kudos-button:disabled:not(.is-voted) {
+  opacity: 0.6;
+}
+
+.kudos-button.is-voted {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.kudos-icon {
+  flex: 0 0 auto;
+  transition: transform var(--transition);
+}
+
+.kudos-button:hover:not(:disabled) .kudos-icon {
+  transform: translateY(-1px);
+}
+
+.kudos-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.kudos-count:empty {
+  display: none;
+}
+
+.kudos-count::before {
+  margin-right: 0.7rem;
+  color: var(--hairline);
+  content: "·";
+}
+
+.kudos-button.is-voted .kudos-count::before {
+  color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 /* Footer */
@@ -1123,13 +1191,13 @@ body[data-theme="dark"] .avatar img {
 }
 
 :is(body.colorscheme-dark, body.colorscheme-auto) .footer-content a,
-:is(body.colorscheme-dark, body.colorscheme-auto) .revision-history a,
+:is(body.colorscheme-dark, body.colorscheme-auto) .revision-history-link,
 :is(body.colorscheme-dark, body.colorscheme-auto) .post-meta a {
   color: var(--ink-muted);
 }
 
 :is(body.colorscheme-dark, body.colorscheme-auto) .footer-content a:hover,
-:is(body.colorscheme-dark, body.colorscheme-auto) .revision-history a:hover,
+:is(body.colorscheme-dark, body.colorscheme-auto) .revision-history-link:hover,
 :is(body.colorscheme-dark, body.colorscheme-auto) .post-meta a:hover {
   color: var(--accent);
 }

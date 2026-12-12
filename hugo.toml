@@ -76,6 +76,15 @@ noClasses = false
 [markup.goldmark.renderer]
 unsafe = true
 
+[outputFormats.kudosmanifest]
+mediaType = "application/json"
+baseName = "kudos-posts"
+isPlainText = true
+notAlternative = true
+
+[outputs]
+home = ["HTML", "RSS", "kudosmanifest"]
+
 [server]
 [[server.headers]]
 for = "/**"

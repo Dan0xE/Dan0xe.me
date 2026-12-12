@@ -1,0 +1,7 @@
+{{- $ids := slice -}}
+{{- range where .Site.RegularPages "Section" "in" .Site.Params.mainSections -}}
+  {{- with .Params.id -}}
+    {{- $ids = $ids | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $ids | jsonify -}}
